@@ -4,263 +4,294 @@
 
 @push('styles')
 <style>
-    .menu-item-card {
-        transition: all 0.3s ease;
-    }
-    .menu-item-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-    }
-    .cart-badge {
-        animation: pulse 2s infinite;
-    }
-    @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.1); }
-    }
     .category-pill.active {
         background-color: var(--primary);
-        color: white;
+        color: #FFFFFF;
+        border-color: var(--primary);
     }
     .cart-sidebar {
-        transition: transform 0.3s ease;
-    }
-    .cart-sidebar.open {
-        transform: translateX(0);
-    }
-    .qty-btn {
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        font-weight: bold;
-        transition: all 0.2s;
-    }
-    .fade-in {
-        animation: fadeIn 0.3s ease-in;
-    }
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
+        transition: transform 0.25s ease;
     }
 </style>
 @endpush
 
 @section('content')
-<div class="min-h-screen bg-gray-50 pb-24">
-    {{-- Header --}}
-    <div class="bg-gradient-to-r from-red-700 to-red-500 text-white px-4 py-6 sticky top-0 z-30 shadow-lg">
-        <div class="max-w-2xl mx-auto">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    @if(isset($settings['site_logo']) && $settings['site_logo'])
-                        <img src="{{ asset('storage/' . $settings['site_logo']) }}" alt="Logo" class="w-10 h-10 rounded-full object-cover border-2 border-white/30">
-                    @else
-                        <div class="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
-                            <i class="fas fa-utensils"></i>
-                        </div>
-                    @endif
-                    <div>
-                        <h1 class="font-bold text-lg">{{ $settings['site_name'] ?? 'Warung Order' }}</h1>
-                        <p class="text-red-100 text-xs"><i class="fas fa-chair mr-1"></i>{{ $table->name }}</p>
-                    </div>
-                </div>
-                <button onclick="toggleCart()" class="relative bg-white/20 p-3 rounded-full hover:bg-white/30 transition">
-                    <i class="fas fa-shopping-cart text-lg"></i>
-                    <span id="cart-count" class="absolute -top-1 -right-1 bg-yellow-400 text-red-800 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center hidden cart-badge">0</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    {{-- Search Bar --}}
-    <div class="max-w-2xl mx-auto px-4 py-3 sticky top-[88px] z-20 bg-gray-50">
-        <div class="relative">
-            <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-            <input type="text" id="search-input" placeholder="Cari menu..." class="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm shadow-sm">
-        </div>
-    </div>
-
-    {{-- Category Pills --}}
-    <div class="max-w-2xl mx-auto px-4 pb-3 sticky top-[148px] z-20 bg-gray-50">
-        <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-            <button onclick="filterCategory('all')" class="category-pill active shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 transition" data-category="all">
-                Semua
-            </button>
-            @foreach($categories as $category)
-                <button onclick="filterCategory('{{ $category->id }}')" class="category-pill shrink-0 px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 transition" data-category="{{ $category->id }}">
-                    {{ $category->name }}
-                </button>
-            @endforeach
-        </div>
-    </div>
-
-    {{-- Featured Items --}}
-    @if($featured->count() > 0)
-    <div class="max-w-2xl mx-auto px-4 mb-6">
-        <h2 class="text-lg font-bold text-gray-800 mb-3"><i class="fas fa-star text-yellow-500 mr-2"></i>Menu Favorit</h2>
-        <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-            @foreach($featured as $item)
-            <div class="shrink-0 w-44 bg-white rounded-xl shadow-md overflow-hidden menu-item-card cursor-pointer" onclick="addToCart({{ $item->id }}, '{{ addslashes($item->name) }}', {{ $item->price }}, '{{ $item->image ? asset('storage/' . $item->image) : '' }}')">
-                @if($item->image)
-                    <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="w-full h-28 object-cover">
+<div class="min-h-screen bg-[#FAF7F2] pb-32">
+    {{-- Compact Sticky Header --}}
+    <header class="bg-white border-b border-[#E6DDD2] sticky top-0 z-30">
+        <div class="max-w-3xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                @if(isset($settings['site_logo']) && $settings['site_logo'])
+                    <img src="{{ asset('storage/' . $settings['site_logo']) }}" alt="{{ $settings['site_name'] ?? 'Warung Order' }}" width="40" height="40" fetchpriority="high" class="w-10 h-10 rounded-xl object-cover border border-[#E6DDD2] shrink-0">
                 @else
-                    <div class="w-full h-28 bg-gradient-to-br from-red-100 to-red-50 flex items-center justify-center">
-                        <i class="fas fa-utensils text-3xl text-red-300"></i>
+                    <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0" aria-hidden="true">
+                        <i class="fas fa-utensils text-base"></i>
                     </div>
                 @endif
-                <div class="p-3">
-                    <h3 class="font-semibold text-sm text-gray-800 truncate">{{ $item->name }}</h3>
-                    <p class="text-primary font-bold text-sm mt-1">Rp {{ number_format($item->price, 0, ',', '.') }}</p>
+                <div class="min-w-0">
+                    <h1 class="font-bold text-base text-[#1F1815] truncate leading-tight">{{ $settings['site_name'] ?? 'Warung Order' }}</h1>
+                    <p class="text-xs text-[#5C514B] font-medium flex items-center gap-1.5 mt-0.5">
+                        <i class="fas fa-chair text-[11px] text-primary" aria-hidden="true"></i>
+                        <span>{{ $table->name }}</span>
+                    </p>
                 </div>
             </div>
-            @endforeach
-        </div>
-    </div>
-    @endif
 
-    {{-- Menu Items by Category --}}
-    <div class="max-w-2xl mx-auto px-4">
-        @foreach($categories as $category)
-            @if($category->menuItems->count() > 0)
-            <div class="category-section mb-6" data-category-id="{{ $category->id }}">
-                <h2 class="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
-                    @if($category->image)
-                        <img src="{{ asset('storage/' . $category->image) }}" class="w-7 h-7 rounded-full object-cover">
-                    @endif
-                    {{ $category->name }}
-                    <span class="text-xs font-normal text-gray-400">({{ $category->menuItems->count() }} menu)</span>
-                </h2>
-
-                <div class="space-y-3">
-                    @foreach($category->menuItems as $item)
-                    <div class="menu-item-card bg-white rounded-xl shadow-sm overflow-hidden flex" data-name="{{ strtolower($item->name) }}" data-category="{{ $category->id }}">
-                        @if($item->image)
-                            <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" class="w-28 h-28 object-cover shrink-0">
-                        @else
-                            <div class="w-28 h-28 bg-gradient-to-br from-red-50 to-red-100 flex items-center justify-center shrink-0">
-                                <i class="fas fa-utensils text-2xl text-red-300"></i>
-                            </div>
-                        @endif
-                        <div class="flex-1 p-3 flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-start justify-between">
-                                    <h3 class="font-semibold text-gray-800 text-sm">{{ $item->name }}</h3>
-                                    @if($item->is_featured)
-                                        <span class="bg-yellow-100 text-yellow-700 text-[10px] px-1.5 py-0.5 rounded-full font-medium ml-1 shrink-0">
-                                            <i class="fas fa-star"></i>
-                                        </span>
-                                    @endif
-                                </div>
-                                @if($item->description)
-                                    <p class="text-xs text-gray-400 mt-1 line-clamp-2">{{ $item->description }}</p>
-                                @endif
-                            </div>
-                            <div class="flex items-center justify-between mt-2">
-                                <span class="text-primary font-bold text-sm">Rp {{ number_format($item->price, 0, ',', '.') }}</span>
-                                <button onclick="addToCart({{ $item->id }}, '{{ addslashes($item->name) }}', {{ $item->price }}, '{{ $item->image ? asset('storage/' . $item->image) : '' }}')"
-                                    class="bg-red-600 hover:bg-red-700 text-white w-8 h-8 rounded-full flex items-center justify-center transition text-sm shadow-md">
-                                    <i class="fas fa-plus"></i>
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-            @endif
-        @endforeach
-    </div>
-
-    {{-- Empty State for Search --}}
-    <div id="empty-search" class="hidden max-w-2xl mx-auto px-4 py-12 text-center">
-        <i class="fas fa-search text-4xl text-gray-300 mb-4"></i>
-        <p class="text-gray-500">Menu tidak ditemukan</p>
-    </div>
-</div>
-
-{{-- Cart Sidebar --}}
-<div id="cart-overlay" class="fixed inset-0 bg-black/50 z-40 hidden" onclick="toggleCart()"></div>
-<div id="cart-sidebar" class="cart-sidebar fixed right-0 top-0 bottom-0 w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full flex flex-col">
-    {{-- Cart Header --}}
-    <div class="bg-gradient-to-r from-red-700 to-red-500 text-white px-6 py-5">
-        <div class="flex items-center justify-between">
-            <h2 class="text-lg font-bold"><i class="fas fa-shopping-cart mr-2"></i>Keranjang</h2>
-            <button onclick="toggleCart()" class="text-white/80 hover:text-white">
-                <i class="fas fa-times text-xl"></i>
+            <button type="button" onclick="toggleCart()" aria-label="Buka keranjang pesanan" class="relative inline-flex items-center gap-2 bg-[#FAF7F2] hover:bg-[#F4EFE6] active:bg-[#E6DDD2] border border-[#E6DDD2] text-[#1F1815] px-3.5 py-2 rounded-xl min-h-[44px] transition">
+                <i class="fas fa-shopping-bag text-primary" aria-hidden="true"></i>
+                <span class="text-sm font-semibold hidden sm:inline">Keranjang</span>
+                <span id="cart-count" class="bg-primary text-white text-xs font-bold min-w-[22px] h-[22px] px-1.5 rounded-md flex items-center justify-center hidden price-num">0</span>
             </button>
         </div>
+
+        {{-- Category Rail (integrated into sticky header cleanly, total height stays compact) --}}
+        <nav aria-label="Kategori menu" class="border-t border-[#F4EFE6] bg-white">
+            <div class="max-w-3xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <button type="button" onclick="filterCategory('all')" class="category-pill active shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[#E6DDD2] bg-[#FAF7F2] text-[#1F1815] min-h-[38px] transition" data-category="all" aria-pressed="true">
+                    Semua
+                </button>
+                @foreach($categories as $category)
+                    @if($category->menuItems->count() > 0)
+                    <button type="button" onclick="filterCategory('{{ $category->id }}')" class="category-pill shrink-0 px-3.5 py-2 rounded-lg text-xs font-semibold border border-[#E6DDD2] bg-[#FAF7F2] text-[#1F1815] hover:bg-[#F4EFE6] min-h-[38px] transition" data-category="{{ $category->id }}" aria-pressed="false">
+                        {{ $category->name }}
+                    </button>
+                    @endif
+                @endforeach
+            </div>
+        </nav>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-4">
+        {{-- Search Bar (scrolls naturally so sticky chrome stays compact) --}}
+        <div class="mb-5">
+            <label for="search-input" class="sr-only">Cari menu</label>
+            <div class="relative">
+                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5C514B] text-sm" aria-hidden="true"></i>
+                <input type="search" id="search-input" placeholder="Cari makanan atau minuman..." autocomplete="off"
+                    class="w-full pl-10 pr-11 py-3 rounded-xl border border-[#E6DDD2] bg-white text-sm text-[#1F1815] placeholder:text-[#5C514B]/70 focus:border-primary transition min-h-[46px]">
+                <button type="button" id="clear-search-btn" onclick="clearSearch()" aria-label="Hapus pencarian"
+                    class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg text-[#5C514B] hover:bg-[#F4EFE6] flex items-center justify-center">
+                    <i class="fas fa-times text-sm" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        {{-- Featured Items --}}
+        @if($featured->count() > 0)
+        <section id="featured-section" class="mb-7" aria-labelledby="featured-heading">
+            <div class="flex items-center justify-between mb-3">
+                <h2 id="featured-heading" class="text-base font-bold text-[#1F1815]">Menu Rekomendasi</h2>
+                <span class="text-xs font-medium text-[#5C514B]">{{ $featured->count() }} pilihan</span>
+            </div>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-1">
+                @foreach($featured as $item)
+                <article class="shrink-0 w-48 bg-white rounded-xl border border-[#E6DDD2] overflow-hidden flex flex-col">
+                    <div class="w-full h-28 bg-[#F4EFE6] relative overflow-hidden">
+                        @if($item->image)
+                            <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" width="192" height="112" class="w-full h-full object-cover">
+                        @else
+                            <div class="w-full h-full flex items-center justify-center text-[#B8ABA0]" aria-hidden="true">
+                                <i class="fas fa-utensils text-2xl"></i>
+                            </div>
+                        @endif
+                    </div>
+                    <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+                        <div>
+                            <h3 class="font-semibold text-sm text-[#1F1815] leading-snug line-clamp-2">{{ $item->name }}</h3>
+                            <p class="text-primary font-bold text-sm mt-1 price-num">Rp {{ number_format($item->price, 0, ',', '.') }}</p>
+                        </div>
+                        <div class="item-control" data-item-id="{{ $item->id }}" data-item-name="{{ $item->name }}" data-item-price="{{ $item->price }}" data-item-image="{{ $item->image ? asset('storage/' . $item->image) : '' }}">
+                            <button type="button" onclick="addToCart({{ $item->id }}, '{{ addslashes($item->name) }}', {{ $item->price }}, '{{ $item->image ? asset('storage/' . $item->image) : '' }}')"
+                                class="w-full bg-[#FAF7F2] hover:bg-primary hover:text-white border border-[#E6DDD2] hover:border-primary text-[#1F1815] text-xs font-bold py-2 px-3 rounded-lg min-h-[40px] transition">
+                                + Tambah
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                @endforeach
+            </div>
+        </section>
+        @endif
+
+        {{-- Menu Items by Category --}}
+        <div id="menu-sections">
+            @forelse($categories as $category)
+                @if($category->menuItems->count() > 0)
+                <section class="category-section mb-7" data-category-id="{{ $category->id }}" aria-labelledby="cat-heading-{{ $category->id }}">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 id="cat-heading-{{ $category->id }}" class="text-base font-bold text-[#1F1815] flex items-center gap-2">
+                            @if($category->image)
+                                <img src="{{ asset('storage/' . $category->image) }}" alt="" width="24" height="24" class="w-6 h-6 rounded-md object-cover border border-[#E6DDD2]">
+                            @endif
+                            <span>{{ $category->name }}</span>
+                        </h2>
+                        <span class="text-xs font-medium text-[#5C514B] price-num">{{ $category->menuItems->count() }} menu</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        @foreach($category->menuItems as $item)
+                        <article class="menu-item-card bg-white rounded-xl border border-[#E6DDD2] hover:border-[#D6CBC0] overflow-hidden flex transition"
+                            data-name="{{ strtolower($item->name . ' ' . ($item->description ?? '')) }}"
+                            data-category="{{ $category->id }}">
+                            <div class="w-28 sm:w-32 bg-[#F4EFE6] shrink-0 relative">
+                                @if($item->image)
+                                    <img src="{{ asset('storage/' . $item->image) }}" alt="{{ $item->name }}" width="128" height="128" loading="lazy" class="w-full h-full object-cover min-h-[112px]">
+                                @else
+                                    <div class="w-full h-full min-h-[112px] flex items-center justify-center text-[#B8ABA0]" aria-hidden="true">
+                                        <i class="fas fa-utensils text-xl"></i>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="flex-1 p-3.5 flex flex-col justify-between min-w-0">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h3 class="font-semibold text-sm text-[#1F1815] leading-snug">{{ $item->name }}</h3>
+                                        @if($item->is_featured)
+                                            <span class="bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[10px] px-1.5 py-0.5 rounded font-semibold shrink-0">Favorit</span>
+                                        @endif
+                                    </div>
+                                    @if($item->description)
+                                        <p class="text-xs text-[#5C514B] mt-1 line-clamp-2 leading-relaxed">{{ $item->description }}</p>
+                                    @endif
+                                </div>
+                                <div class="flex items-center justify-between gap-2 mt-3 pt-2 border-t border-[#F4EFE6]">
+                                    <span class="text-primary font-bold text-sm price-num">Rp {{ number_format($item->price, 0, ',', '.') }}</span>
+                                    <div class="item-control" data-item-id="{{ $item->id }}" data-item-name="{{ $item->name }}" data-item-price="{{ $item->price }}" data-item-image="{{ $item->image ? asset('storage/' . $item->image) : '' }}">
+                                        <button type="button" onclick="addToCart({{ $item->id }}, '{{ addslashes($item->name) }}', {{ $item->price }}, '{{ $item->image ? asset('storage/' . $item->image) : '' }}')"
+                                            class="bg-primary hover:opacity-90 active:opacity-80 text-white px-3.5 py-2 rounded-lg text-xs font-bold min-h-[40px] min-w-[82px] transition">
+                                            + Tambah
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                        @endforeach
+                    </div>
+                </section>
+                @endif
+            @empty
+                <div class="bg-white rounded-2xl border border-[#E6DDD2] p-10 text-center">
+                    <div class="w-12 h-12 rounded-xl bg-[#F4EFE6] text-[#5C514B] flex items-center justify-center mx-auto mb-3" aria-hidden="true">
+                        <i class="fas fa-utensils text-lg"></i>
+                    </div>
+                    <h2 class="font-bold text-base text-[#1F1815]">Menu belum tersedia</h2>
+                    <p class="text-sm text-[#5C514B] mt-1">Silakan hubungi staf warung untuk ketersediaan menu saat ini.</p>
+                </div>
+            @endforelse
+        </div>
+
+        {{-- Empty State for Search --}}
+        <div id="empty-search" class="hidden bg-white rounded-2xl border border-[#E6DDD2] p-10 text-center">
+            <div class="w-12 h-12 rounded-xl bg-[#F4EFE6] text-[#5C514B] flex items-center justify-center mx-auto mb-3" aria-hidden="true">
+                <i class="fas fa-search text-lg"></i>
+            </div>
+            <h2 class="font-bold text-base text-[#1F1815]">Menu tidak ditemukan</h2>
+            <p class="text-sm text-[#5C514B] mt-1">Coba kata kunci lain atau lihat semua kategori menu.</p>
+            <button type="button" onclick="resetFilters()" class="mt-4 px-4 py-2.5 rounded-lg border border-[#E6DDD2] bg-[#FAF7F2] hover:bg-[#F4EFE6] text-sm font-semibold text-[#1F1815] min-h-[44px]">
+                Tampilkan Semua Menu
+            </button>
+        </div>
+    </main>
+</div>
+
+{{-- Cart Drawer --}}
+<div id="cart-overlay" class="fixed inset-0 bg-black/50 z-40 hidden" onclick="closeCart()" aria-hidden="true"></div>
+<aside id="cart-sidebar" role="dialog" aria-modal="true" aria-labelledby="cart-title"
+    class="cart-sidebar fixed right-0 top-0 bottom-0 w-full max-w-md bg-white z-50 border-l border-[#E6DDD2] transform translate-x-full flex flex-col">
+    {{-- Cart Header --}}
+    <div class="px-5 py-4 border-b border-[#E6DDD2] flex items-center justify-between bg-white">
+        <div>
+            <h2 id="cart-title" class="text-base font-bold text-[#1F1815]">Keranjang Pesanan</h2>
+            <p class="text-xs text-[#5C514B]">{{ $table->name }}</p>
+        </div>
+        <button type="button" onclick="closeCart()" aria-label="Tutup keranjang" class="w-11 h-11 rounded-xl hover:bg-[#F4EFE6] text-[#1F1815] flex items-center justify-center transition">
+            <i class="fas fa-times text-lg" aria-hidden="true"></i>
+        </button>
     </div>
 
     {{-- Cart Items --}}
-    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3">
-        <div id="cart-empty" class="text-center py-12">
-            <i class="fas fa-shopping-basket text-5xl text-gray-300 mb-4"></i>
-            <p class="text-gray-500">Keranjang masih kosong</p>
-            <p class="text-gray-400 text-sm mt-1">Pilih menu untuk mulai memesan</p>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAF7F2]">
+        <div id="cart-empty" class="text-center py-14 px-4">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-white border border-[#E6DDD2] flex items-center justify-center text-[#5C514B]" aria-hidden="true">
+                <i class="fas fa-shopping-bag text-xl"></i>
+            </div>
+            <p class="font-semibold text-sm text-[#1F1815]">Keranjang masih kosong</p>
+            <p class="text-[#5C514B] text-xs mt-1">Pilih menu dari daftar untuk mulai memesan.</p>
         </div>
     </div>
 
     {{-- Customer Name & Notes --}}
-    <div id="cart-form" class="hidden px-4 py-3 border-t border-gray-100 space-y-2">
-        <input type="text" id="customer-name" placeholder="Nama Anda (opsional)" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
-        <textarea id="order-notes" placeholder="Catatan pesanan (opsional)" rows="2" class="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 resize-none"></textarea>
+    <div id="cart-form" class="hidden px-5 py-3.5 border-t border-[#E6DDD2] bg-white space-y-3">
+        <div>
+            <label for="customer-name" class="block text-xs font-semibold text-[#1F1815] mb-1">Nama Pemesan (opsional)</label>
+            <input type="text" id="customer-name" placeholder="Nama Anda"
+                class="w-full px-3.5 py-2.5 border border-[#E6DDD2] rounded-lg text-sm text-[#1F1815] bg-[#FAF7F2] focus:bg-white focus:border-primary min-h-[44px]">
+        </div>
+        <div>
+            <label for="order-notes" class="block text-xs font-semibold text-[#1F1815] mb-1">Catatan untuk Dapur (opsional)</label>
+            <textarea id="order-notes" placeholder="Contoh: tidak pedas, es sedikit" rows="2"
+                class="w-full px-3.5 py-2.5 border border-[#E6DDD2] rounded-lg text-sm text-[#1F1815] bg-[#FAF7F2] focus:bg-white focus:border-primary resize-none"></textarea>
+        </div>
     </div>
 
     {{-- Cart Footer --}}
-    <div id="cart-footer" class="hidden border-t border-gray-200 p-4 bg-gray-50">
-        <div class="space-y-2 mb-4">
-            <div class="flex justify-between text-sm text-gray-600">
+    <div id="cart-footer" class="hidden border-t border-[#E6DDD2] p-5 bg-white pb-safe">
+        <div class="space-y-1.5 mb-4">
+            <div class="flex justify-between text-sm text-[#5C514B]">
                 <span>Subtotal</span>
-                <span id="cart-subtotal">Rp 0</span>
+                <span id="cart-subtotal" class="font-medium text-[#1F1815] price-num">Rp 0</span>
             </div>
             @if(isset($settings['tax_rate']) && $settings['tax_rate'] > 0)
-            <div class="flex justify-between text-sm text-gray-600">
+            <div class="flex justify-between text-sm text-[#5C514B]">
                 <span>Pajak ({{ $settings['tax_rate'] }}%)</span>
-                <span id="cart-tax">Rp 0</span>
+                <span id="cart-tax" class="font-medium text-[#1F1815] price-num">Rp 0</span>
             </div>
             @endif
-            <div class="flex justify-between font-bold text-gray-800 text-lg pt-2 border-t border-gray-200">
-                <span>Total</span>
-                <span id="cart-total">Rp 0</span>
+            <div class="flex justify-between font-bold text-[#1F1815] text-base pt-2.5 mt-2 receipt-divider">
+                <span>Total Bayar</span>
+                <span id="cart-total" class="text-primary price-num">Rp 0</span>
             </div>
         </div>
-        <button onclick="submitOrder()" id="btn-order" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white py-3.5 rounded-xl font-bold text-lg shadow-lg transition-all hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed">
-            <i class="fas fa-paper-plane mr-2"></i>Kirim Pesanan
+        <button type="button" onclick="submitOrder()" id="btn-order"
+            class="w-full bg-primary hover:opacity-92 active:opacity-85 text-white py-3.5 rounded-xl font-bold text-sm transition disabled:opacity-50 min-h-[48px]">
+            Kirim Pesanan ke Dapur
         </button>
     </div>
-</div>
+</aside>
 
-{{-- Floating Cart Button --}}
-<div id="floating-cart" class="fixed bottom-6 left-0 right-0 z-30 px-4 hidden">
-    <div class="max-w-2xl mx-auto">
-        <button onclick="toggleCart()" class="w-full bg-gradient-to-r from-red-600 to-red-500 text-white py-4 rounded-2xl font-bold shadow-2xl flex items-center justify-between px-6 hover:from-red-700 hover:to-red-600 transition-all">
+{{-- Floating Cart Bar --}}
+<div id="floating-cart" class="fixed bottom-0 left-0 right-0 z-30 px-4 pt-2 pb-safe bg-gradient-to-t from-[#FAF7F2] via-[#FAF7F2]/95 to-transparent hidden">
+    <div class="max-w-3xl mx-auto">
+        <button type="button" onclick="toggleCart()"
+            class="w-full bg-primary hover:opacity-95 active:opacity-90 text-white py-3.5 px-5 rounded-xl font-bold shadow-lg flex items-center justify-between gap-4 min-h-[54px] transition">
             <div class="flex items-center gap-3">
-                <div class="bg-white/20 w-10 h-10 rounded-full flex items-center justify-center">
-                    <i class="fas fa-shopping-cart"></i>
-                </div>
-                <span id="floating-cart-count">0 item</span>
+                <span class="bg-white/20 px-2.5 py-1 rounded-lg text-xs font-bold price-num" id="floating-cart-count">0 item</span>
+                <span class="text-sm font-semibold">Lihat Keranjang</span>
             </div>
-            <span id="floating-cart-total" class="text-lg">Rp 0</span>
+            <span id="floating-cart-total" class="text-base font-extrabold price-num">Rp 0</span>
         </button>
     </div>
 </div>
 
 {{-- Order Success Modal --}}
-<div id="success-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-8 text-center fade-in">
-        <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-green-100 flex items-center justify-center">
-            <i class="fas fa-check text-3xl text-green-600"></i>
+<div id="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title"
+    class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/50 p-4">
+    <div class="bg-white rounded-2xl border border-[#E6DDD2] max-w-sm w-full p-7 text-center shadow-xl">
+        <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700" aria-hidden="true">
+            <i class="fas fa-check text-2xl"></i>
         </div>
-        <h2 class="text-2xl font-bold text-gray-800 mb-2">Pesanan Terkirim!</h2>
-        <p class="text-gray-500 mb-2">Pesanan Anda sedang diproses</p>
-        <p class="text-sm text-gray-400 mb-6">No. Pesanan: <span id="order-number" class="font-mono font-bold text-gray-700"></span></p>
-        <a id="track-order-link" href="#" class="block w-full bg-red-600 hover:bg-red-700 text-white py-3 rounded-xl font-semibold mb-3 transition">
-            <i class="fas fa-credit-card mr-2"></i>Lanjut ke Pembayaran
+        <h2 id="success-title" class="text-xl font-bold text-[#1F1815]">Pesanan Terkirim</h2>
+        <p class="text-sm text-[#5C514B] mt-1.5">Pesanan Anda sudah masuk ke dapur.</p>
+        <div class="bg-[#FAF7F2] border border-[#E6DDD2] rounded-xl px-4 py-3 mt-4 mb-6">
+            <p class="text-xs text-[#5C514B]">Nomor Pesanan</p>
+            <p id="order-number" class="font-mono font-bold text-base text-[#1F1815] mt-0.5"></p>
+        </div>
+        <a id="track-order-link" href="#" class="block w-full bg-primary hover:opacity-92 text-white py-3.5 rounded-xl font-bold text-sm mb-2.5 min-h-[48px] flex items-center justify-center transition">
+            Lanjut ke Pembayaran
         </a>
-        <button onclick="closeSuccessModal()" class="text-gray-500 hover:text-gray-700 text-sm">Pesan Lagi</button>
+        <button type="button" onclick="closeSuccessModal()" class="w-full py-2.5 rounded-xl text-sm font-semibold text-[#5C514B] hover:text-[#1F1815] hover:bg-[#F4EFE6] min-h-[44px] transition">
+            Pesan Menu Lagi
+        </button>
     </div>
 </div>
 
@@ -269,9 +300,16 @@
     const tableId = {{ $table->id }};
     const taxRate = {{ isset($settings['tax_rate']) ? (float)$settings['tax_rate'] : 0 }};
     let cart = {};
+    let activeCategory = 'all';
 
     function formatRupiah(amount) {
-        return 'Rp ' + new Intl.NumberFormat('id-ID').format(amount);
+        return 'Rp ' + new Intl.NumberFormat('id-ID').format(Math.round(amount));
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str;
+        return div.innerHTML;
     }
 
     function addToCart(id, name, price, image) {
@@ -281,7 +319,6 @@
             cart[id] = { id, name, price, image, quantity: 1, notes: '' };
         }
         updateCartUI();
-        showToast(name + ' ditambahkan ke keranjang');
     }
 
     function removeFromCart(id) {
@@ -299,14 +336,60 @@
         updateCartUI();
     }
 
+    function syncInlineControls() {
+        document.querySelectorAll('.item-control').forEach(wrap => {
+            const id = Number(wrap.dataset.itemId);
+            const name = wrap.dataset.itemName;
+            const price = Number(wrap.dataset.itemPrice);
+            const image = wrap.dataset.itemImage;
+            const inCart = cart[id];
+
+            if (inCart && inCart.quantity > 0) {
+                wrap.innerHTML = `
+                    <div class="inline-flex items-center gap-1 bg-[#FAF7F2] border border-[#E6DDD2] rounded-lg p-0.5">
+                        <button type="button" onclick="updateQuantity(${id}, -1)" aria-label="Kurangi ${escapeHtml(name)}"
+                            class="w-9 h-9 rounded-md bg-white hover:bg-[#FEF2F2] text-primary font-bold text-base flex items-center justify-center border border-[#E6DDD2] transition">
+                            -
+                        </button>
+                        <span class="min-w-[28px] text-center text-sm font-bold text-[#1F1815] price-num">${inCart.quantity}</span>
+                        <button type="button" onclick="updateQuantity(${id}, 1)" aria-label="Tambah ${escapeHtml(name)}"
+                            class="w-9 h-9 rounded-md bg-primary hover:opacity-90 text-white font-bold text-base flex items-center justify-center transition">
+                            +
+                        </button>
+                    </div>
+                `;
+            } else {
+                const isFeatured = wrap.closest('#featured-section') !== null;
+                const safeName = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                const safeImg = image.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                if (isFeatured) {
+                    wrap.innerHTML = `
+                        <button type="button" onclick="addToCart(${id}, '${safeName}', ${price}, '${safeImg}')"
+                            class="w-full bg-[#FAF7F2] hover:bg-primary hover:text-white border border-[#E6DDD2] hover:border-primary text-[#1F1815] text-xs font-bold py-2 px-3 rounded-lg min-h-[40px] transition">
+                            + Tambah
+                        </button>
+                    `;
+                } else {
+                    wrap.innerHTML = `
+                        <button type="button" onclick="addToCart(${id}, '${safeName}', ${price}, '${safeImg}')"
+                            class="bg-primary hover:opacity-90 active:opacity-80 text-white px-3.5 py-2 rounded-lg text-xs font-bold min-h-[40px] min-w-[82px] transition">
+                            + Tambah
+                        </button>
+                    `;
+                }
+            }
+        });
+    }
+
     function updateCartUI() {
+        syncInlineControls();
+
         const items = Object.values(cart);
         const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
         const subtotal = items.reduce((sum, item) => sum + (item.price * item.quantity), 0);
         const tax = subtotal * (taxRate / 100);
         const total = subtotal + tax;
 
-        // Update cart count badge
         const badge = document.getElementById('cart-count');
         if (totalItems > 0) {
             badge.textContent = totalItems;
@@ -315,7 +398,6 @@
             badge.classList.add('hidden');
         }
 
-        // Update floating cart
         const floatingCart = document.getElementById('floating-cart');
         if (totalItems > 0) {
             floatingCart.classList.remove('hidden');
@@ -325,50 +407,54 @@
             floatingCart.classList.add('hidden');
         }
 
-        // Update cart items
         const cartItemsDiv = document.getElementById('cart-items');
-        const cartEmpty = document.getElementById('cart-empty');
         const cartForm = document.getElementById('cart-form');
         const cartFooter = document.getElementById('cart-footer');
 
         if (items.length === 0) {
-            cartEmpty.classList.remove('hidden');
             cartForm.classList.add('hidden');
             cartFooter.classList.add('hidden');
-            cartItemsDiv.innerHTML = cartEmpty.outerHTML;
+            cartItemsDiv.innerHTML = `
+                <div id="cart-empty" class="text-center py-14 px-4">
+                    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-white border border-[#E6DDD2] flex items-center justify-center text-[#5C514B]" aria-hidden="true">
+                        <i class="fas fa-shopping-bag text-xl"></i>
+                    </div>
+                    <p class="font-semibold text-sm text-[#1F1815]">Keranjang masih kosong</p>
+                    <p class="text-[#5C514B] text-xs mt-1">Pilih menu dari daftar untuk mulai memesan.</p>
+                </div>
+            `;
             return;
         }
 
         cartForm.classList.remove('hidden');
         cartFooter.classList.remove('hidden');
 
-        let html = '';
-        items.forEach(item => {
-            html += `
-                <div class="bg-gray-50 rounded-xl p-3 flex gap-3 fade-in">
-                    ${item.image ?
-                        `<img src="${item.image}" class="w-16 h-16 rounded-lg object-cover shrink-0">` :
-                        `<div class="w-16 h-16 rounded-lg bg-red-100 flex items-center justify-center shrink-0"><i class="fas fa-utensils text-red-300"></i></div>`
-                    }
-                    <div class="flex-1 min-w-0">
-                        <h4 class="font-semibold text-sm text-gray-800 truncate">${item.name}</h4>
-                        <p class="text-primary text-sm font-medium">${formatRupiah(item.price)}</p>
-                        <div class="flex items-center gap-2 mt-1">
-                            <button onclick="updateQuantity(${item.id}, -1)" class="qty-btn bg-red-100 text-red-600 hover:bg-red-200">-</button>
-                            <span class="text-sm font-bold w-6 text-center">${item.quantity}</span>
-                            <button onclick="updateQuantity(${item.id}, 1)" class="qty-btn bg-red-100 text-red-600 hover:bg-red-200">+</button>
-                            <span class="text-xs text-gray-400 ml-2">${formatRupiah(item.price * item.quantity)}</span>
-                            <button onclick="removeFromCart(${item.id})" class="ml-auto text-gray-400 hover:text-red-600 transition">
-                                <i class="fas fa-trash-alt text-xs"></i>
-                            </button>
+        cartItemsDiv.innerHTML = items.map(item => `
+            <div class="bg-white rounded-xl border border-[#E6DDD2] p-3 flex gap-3">
+                ${item.image ?
+                    `<img src="${item.image}" alt="${escapeHtml(item.name)}" width="64" height="64" class="w-16 h-16 rounded-lg object-cover shrink-0 bg-[#F4EFE6]">` :
+                    `<div class="w-16 h-16 rounded-lg bg-[#F4EFE6] flex items-center justify-center shrink-0 text-[#B8ABA0]" aria-hidden="true"><i class="fas fa-utensils"></i></div>`
+                }
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-start justify-between gap-2">
+                        <h4 class="font-semibold text-sm text-[#1F1815] leading-snug">${escapeHtml(item.name)}</h4>
+                        <button type="button" onclick="removeFromCart(${item.id})" aria-label="Hapus ${escapeHtml(item.name)}" class="w-8 h-8 rounded-lg text-[#5C514B] hover:text-primary hover:bg-[#FEF2F2] flex items-center justify-center shrink-0 transition">
+                            <i class="fas fa-trash-alt text-xs" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <p class="text-xs text-[#5C514B] mt-0.5 price-num">${formatRupiah(item.price)} / porsi</p>
+                    <div class="flex items-center justify-between gap-2 mt-2">
+                        <div class="inline-flex items-center gap-1 bg-[#FAF7F2] border border-[#E6DDD2] rounded-lg p-0.5">
+                            <button type="button" onclick="updateQuantity(${item.id}, -1)" aria-label="Kurangi ${escapeHtml(item.name)}" class="w-8 h-8 rounded-md bg-white hover:bg-[#FEF2F2] text-primary font-bold text-sm flex items-center justify-center border border-[#E6DDD2]">-</button>
+                            <span class="min-w-[24px] text-center text-xs font-bold text-[#1F1815] price-num">${item.quantity}</span>
+                            <button type="button" onclick="updateQuantity(${item.id}, 1)" aria-label="Tambah ${escapeHtml(item.name)}" class="w-8 h-8 rounded-md bg-primary text-white font-bold text-sm flex items-center justify-center">+</button>
                         </div>
+                        <span class="text-sm font-bold text-[#1F1815] price-num">${formatRupiah(item.price * item.quantity)}</span>
                     </div>
                 </div>
-            `;
-        });
-        cartItemsDiv.innerHTML = html;
+            </div>
+        `).join('');
 
-        // Update totals
         document.getElementById('cart-subtotal').textContent = formatRupiah(subtotal);
         if (document.getElementById('cart-tax')) {
             document.getElementById('cart-tax').textContent = formatRupiah(tax);
@@ -376,11 +462,21 @@
         document.getElementById('cart-total').textContent = formatRupiah(total);
     }
 
+    function openCart() {
+        document.getElementById('cart-sidebar').classList.remove('translate-x-full');
+        document.getElementById('cart-overlay').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+        document.getElementById('cart-sidebar').classList.add('translate-x-full');
+        document.getElementById('cart-overlay').classList.add('hidden');
+        document.body.style.overflow = '';
+    }
+
     function toggleCart() {
-        const sidebar = document.getElementById('cart-sidebar');
-        const overlay = document.getElementById('cart-overlay');
-        sidebar.classList.toggle('translate-x-full');
-        overlay.classList.toggle('hidden');
+        const isClosed = document.getElementById('cart-sidebar').classList.contains('translate-x-full');
+        if (isClosed) openCart(); else closeCart();
     }
 
     async function submitOrder() {
@@ -389,7 +485,7 @@
 
         const btn = document.getElementById('btn-order');
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Mengirim...';
+        btn.textContent = 'Mengirim pesanan...';
 
         try {
             const response = await fetch('{{ route("order.store") }}', {
@@ -419,25 +515,23 @@
                 document.getElementById('success-modal').classList.remove('hidden');
                 document.getElementById('success-modal').classList.add('flex');
 
-                // Reset cart
                 cart = {};
                 updateCartUI();
-                toggleCart();
+                closeCart();
 
-                // Play notification sound
                 if ('vibrate' in navigator) {
-                    navigator.vibrate(200);
+                    navigator.vibrate(150);
                 }
             } else {
-                Swal.fire({icon:'error',title:'Gagal',text:data.message||'Terjadi kesalahan. Silakan coba lagi.',confirmButtonColor:'#DC2626'});
+                Swal.fire({icon:'error',title:'Pesanan gagal',text:data.message||'Terjadi kesalahan. Silakan coba lagi.',confirmButtonColor:'#B91C1C'});
             }
         } catch (error) {
-            Swal.fire({icon:'error',title:'Error',text:'Terjadi kesalahan. Pastikan Anda terhubung ke internet.',confirmButtonColor:'#DC2626'});
+            Swal.fire({icon:'error',title:'Koneksi terganggu',text:'Pastikan Anda terhubung ke internet lalu coba lagi.',confirmButtonColor:'#B91C1C'});
             console.error(error);
         }
 
         btn.disabled = false;
-        btn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Kirim Pesanan';
+        btn.textContent = 'Kirim Pesanan ke Dapur';
     }
 
     function closeSuccessModal() {
@@ -445,29 +539,25 @@
         document.getElementById('success-modal').classList.remove('flex');
     }
 
-    function showToast(message) {
-        const toast = document.createElement('div');
-        toast.className = 'fixed top-4 right-4 bg-gray-800 text-white px-4 py-2 rounded-lg text-sm z-[70] fade-in shadow-lg';
-        toast.innerHTML = '<i class="fas fa-check-circle mr-2 text-green-400"></i>' + message;
-        document.body.appendChild(toast);
-        setTimeout(() => toast.remove(), 2000);
-    }
+    function applyFilters() {
+        const query = document.getElementById('search-input').value.trim().toLowerCase();
+        document.getElementById('clear-search-btn').classList.toggle('hidden', query === '');
 
-    // Search functionality
-    document.getElementById('search-input').addEventListener('input', function(e) {
-        const query = e.target.value.toLowerCase();
+        const featured = document.getElementById('featured-section');
+        if (featured) {
+            featured.classList.toggle('hidden', query !== '' || activeCategory !== 'all');
+        }
+
         const cards = document.querySelectorAll('.menu-item-card[data-name]');
         const sections = document.querySelectorAll('.category-section');
         let visibleCount = 0;
 
         cards.forEach(card => {
-            const name = card.dataset.name;
-            if (name.includes(query) || query === '') {
-                card.style.display = '';
-                visibleCount++;
-            } else {
-                card.style.display = 'none';
-            }
+            const matchesQuery = query === '' || card.dataset.name.includes(query);
+            const matchesCat = activeCategory === 'all' || card.dataset.category === activeCategory;
+            const show = matchesQuery && matchesCat;
+            card.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
         });
 
         sections.forEach(section => {
@@ -476,23 +566,42 @@
         });
 
         document.getElementById('empty-search').classList.toggle('hidden', visibleCount > 0);
-    });
-
-    // Category filter
-    function filterCategory(categoryId) {
-        document.querySelectorAll('.category-pill').forEach(pill => {
-            pill.classList.toggle('active', pill.dataset.category === categoryId);
-        });
-
-        const sections = document.querySelectorAll('.category-section');
-        sections.forEach(section => {
-            if (categoryId === 'all') {
-                section.style.display = '';
-            } else {
-                section.style.display = section.dataset.categoryId === categoryId ? '' : 'none';
-            }
-        });
     }
+
+    function clearSearch() {
+        const input = document.getElementById('search-input');
+        input.value = '';
+        input.focus();
+        applyFilters();
+    }
+
+    function resetFilters() {
+        document.getElementById('search-input').value = '';
+        filterCategory('all');
+    }
+
+    function filterCategory(categoryId) {
+        activeCategory = categoryId;
+        document.querySelectorAll('.category-pill').forEach(pill => {
+            const isActive = pill.dataset.category === categoryId;
+            pill.classList.toggle('active', isActive);
+            pill.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+        applyFilters();
+    }
+
+    document.getElementById('search-input').addEventListener('input', applyFilters);
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (!document.getElementById('cart-sidebar').classList.contains('translate-x-full')) {
+                closeCart();
+            }
+            if (!document.getElementById('success-modal').classList.contains('hidden')) {
+                closeSuccessModal();
+            }
+        }
+    });
 </script>
 @endpush
 @endsection

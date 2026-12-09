@@ -6,11 +6,101 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-canvas: #FAF7F2;
+    --color-surface: #FFFFFF;
+    --color-surface-warm: #F4EFE6;
+    --color-border-warm: #E6DDD2;
+    --color-ink: #1F1815;
+    --color-ink-muted: #5C514B;
+    --color-brand: #B91C1C;
+    --color-brand-hover: #991B1B;
+    --color-brand-soft: #FEF2F2;
 }
 
-/* Hide scrollbar for category pills */
+@layer base {
+    :root {
+        --primary: #B91C1C;
+        --primary-hover: #991B1B;
+        --accent: #FEF2F2;
+        --canvas: #FAF7F2;
+        --surface: #FFFFFF;
+        --surface-warm: #F4EFE6;
+        --border-warm: #E6DDD2;
+        --ink: #1F1815;
+        --ink-muted: #5C514B;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--canvas);
+        color: var(--ink);
+    }
+
+    body {
+        font-family: var(--font-sans);
+        background-color: var(--canvas);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    /* R-39: Pointer cursor affordance for all enabled interactive controls */
+    a[href],
+    button:not(:disabled),
+    summary,
+    select:not(:disabled),
+    label[for],
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    [role='tab']:not([aria-disabled='true']),
+    [role='switch']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled,
+    select:disabled,
+    input:disabled,
+    textarea:disabled,
+    [aria-disabled='true'] {
+        cursor: not-allowed;
+    }
+
+    /* R-32: High-contrast keyboard focus indicator */
+    :focus-visible {
+        outline: 2px solid var(--primary, #B91C1C);
+        outline-offset: 2px;
+    }
+
+    /* R-39: Respect user motion preferences */
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+}
+
+/* Identity motif: warm receipt dashed divider */
+.receipt-divider {
+    border-top: 1px dashed var(--border-warm);
+}
+
+/* Tabular numerals for prices, totals, and counts */
+.price-num {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Hide scrollbar for horizontal pill rails */
 .no-scrollbar::-webkit-scrollbar {
     display: none;
 }
@@ -19,10 +109,31 @@
     scrollbar-width: none;
 }
 
+/* Subtle warm scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: #D6CBC0;
+    border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #B8ABA0;
+}
+
 /* Line clamp utility */
 .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+}
+
+/* Safe area padding for fixed bottom bars on mobile */
+.pb-safe {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
 }

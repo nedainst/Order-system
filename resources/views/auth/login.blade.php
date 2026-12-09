@@ -3,75 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Admin Panel</title>
+    <title>Masuk Staf - {{ \App\Models\SiteSetting::get('site_name', 'Warung Order') }}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <style>body { font-family: 'Poppins', sans-serif; }</style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-red-600 via-red-500 to-red-700 flex items-center justify-center p-4">
-    <div class="absolute inset-0 overflow-hidden">
-        <div class="absolute -top-40 -left-40 w-96 h-96 bg-white/5 rounded-full"></div>
-        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-white/5 rounded-full"></div>
-        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-white/5 rounded-full"></div>
-    </div>
+<body class="min-h-screen bg-[#FAF7F2] text-[#1F1815] flex flex-col justify-between p-4 sm:p-6 antialiased">
+    <header class="max-w-md w-full mx-auto pt-2">
+        <a href="{{ route('home') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-[#5C514B] hover:text-[#1F1815] py-2 min-h-[44px] transition">
+            <i class="fas fa-arrow-left text-xs" aria-hidden="true"></i>
+            <span>Kembali ke Halaman Warung</span>
+        </a>
+    </header>
 
-    <div class="relative w-full max-w-md">
-        <div class="bg-white rounded-3xl shadow-2xl p-8">
-            <div class="text-center mb-8">
-                <div class="w-20 h-20 mx-auto mb-4 rounded-full bg-red-100 flex items-center justify-center">
-                    <i class="fas fa-utensils text-3xl text-red-600"></i>
+    <main class="w-full max-w-md mx-auto my-8">
+        <div class="bg-white rounded-2xl border border-[#E6DDD2] p-6 sm:p-8 shadow-sm">
+            <div class="mb-7">
+                <div class="w-12 h-12 rounded-xl bg-[#B91C1C] text-white flex items-center justify-center mb-4" aria-hidden="true">
+                    <i class="fas fa-utensils text-lg"></i>
                 </div>
-                <h1 class="text-2xl font-bold text-gray-800">Admin Panel</h1>
-                <p class="text-gray-400 text-sm mt-1">Masuk untuk mengelola warung Anda</p>
+                <h1 class="text-2xl font-extrabold text-[#1F1815] tracking-tight">Masuk Panel Staf</h1>
+                <p class="text-sm text-[#5C514B] mt-1">Kelola pesanan, kasir POS, dan menu {{ \App\Models\SiteSetting::get('site_name', 'Warung Order') }}.</p>
             </div>
 
-            <form method="POST" action="{{ route('login') }}" class="space-y-5">
+            <form method="POST" action="{{ route('login') }}" class="space-y-4">
                 @csrf
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
-                    <div class="relative">
-                        <i class="fas fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="email" name="email" value="{{ old('email') }}" required autofocus
-                            class="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm bg-gray-50"
-                            placeholder="admin@example.com">
-                    </div>
+                    <label for="email" class="block text-sm font-semibold text-[#1F1815] mb-1.5">Email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email"
+                        class="w-full px-3.5 py-3 border border-[#E6DDD2] rounded-xl text-sm text-[#1F1815] bg-[#FAF7F2] focus:bg-white focus:border-[#B91C1C] min-h-[46px] transition"
+                        placeholder="email@warung.com">
                     @error('email')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        <p role="alert" class="text-[#B91C1C] text-xs font-medium mt-1.5 flex items-center gap-1.5">
+                            <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                            <span>{{ $message }}</span>
+                        </p>
                     @enderror
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
+                    <label for="password" class="block text-sm font-semibold text-[#1F1815] mb-1.5">Kata Sandi</label>
                     <div class="relative">
-                        <i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
-                        <input type="password" name="password" required
-                            class="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent text-sm bg-gray-50"
-                            placeholder="••••••••">
+                        <input id="password" type="password" name="password" required autocomplete="current-password"
+                            class="w-full pl-3.5 pr-12 py-3 border border-[#E6DDD2] rounded-xl text-sm text-[#1F1815] bg-[#FAF7F2] focus:bg-white focus:border-[#B91C1C] min-h-[46px] transition"
+                            placeholder="Masukkan kata sandi">
+                        <button type="button" onclick="togglePassword()" aria-label="Tampilkan atau sembunyikan kata sandi"
+                            class="absolute right-1.5 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg text-[#5C514B] hover:bg-[#F4EFE6] flex items-center justify-center">
+                            <i id="pwd-icon" class="fas fa-eye text-sm" aria-hidden="true"></i>
+                        </button>
                     </div>
                     @error('password')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                        <p role="alert" class="text-[#B91C1C] text-xs font-medium mt-1.5 flex items-center gap-1.5">
+                            <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                            <span>{{ $message }}</span>
+                        </p>
                     @enderror
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <label class="flex items-center gap-2 text-sm text-gray-600">
-                        <input type="checkbox" name="remember" class="rounded border-gray-300 text-red-600 focus:ring-red-500">
-                        Ingat saya
+                <div class="pt-1">
+                    <label for="remember" class="inline-flex items-center gap-2.5 text-sm text-[#5C514B] min-h-[44px]">
+                        <input id="remember" type="checkbox" name="remember" class="w-4 h-4 rounded border-[#D6CBC0] text-[#B91C1C] focus:ring-[#B91C1C]">
+                        <span>Ingat sesi saya di perangkat ini</span>
                     </label>
                 </div>
 
-                <button type="submit" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white py-3.5 rounded-xl font-semibold text-sm shadow-lg transition-all hover:shadow-xl">
-                    <i class="fas fa-sign-in-alt mr-2"></i>Masuk
+                <button type="submit"
+                    class="w-full bg-[#B91C1C] hover:bg-[#991B1B] active:bg-[#7F1D1D] text-white py-3.5 rounded-xl font-bold text-sm transition min-h-[48px]">
+                    Masuk ke Dashboard
                 </button>
             </form>
         </div>
+    </main>
 
-        <p class="text-center text-white/60 text-xs mt-6">
-            &copy; {{ date('Y') }} Warung Order System
-        </p>
-    </div>
+    <footer class="text-center text-xs text-[#5C514B] pb-2">
+        &copy; {{ date('Y') }} {{ \App\Models\SiteSetting::get('site_name', 'Warung Order System') }}
+    </footer>
+
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('password');
+            const icon = document.getElementById('pwd-icon');
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            icon.classList.toggle('fa-eye', !isHidden);
+            icon.classList.toggle('fa-eye-slash', isHidden);
+        }
+    </script>
 </body>
 </html>
